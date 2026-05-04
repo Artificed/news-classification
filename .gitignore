@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local datasets / model artifacts
+dataset/glove.6B.100d.txt
+results/**/*.pth
+results/**/*.pt
+results/**/*.bin
+results/**/*.db
+results/**/*.csv
+results/**/*.json
+results/**/*.txt
+results/**/*.png
