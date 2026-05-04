@@ -340,6 +340,7 @@ def retrain_best(model_name, csv_path, results_dir, glove_path, device):
             config=config,
             extra={
                 "seed": seed,
+                "params": params,
                 "best_val_macro_f1": best_val_f1,
                 "best_epoch": best_epoch,
                 "label_map": metadata["label_map"],
