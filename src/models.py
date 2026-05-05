@@ -150,7 +150,7 @@ def save_checkpoint(model, path, model_name, config=None, extra=None):
 def load_checkpoint(path, device="cpu"):
     """Load a checkpoint and rebuild its model."""
     require_torch()
-    checkpoint = torch.load(path, map_location=device)
+    checkpoint = torch.load(path, map_location=device, weights_only=False)
     model_name = checkpoint["model_name"]
     config = checkpoint.get("config", {})
     model = build_model(model_name, **config)
