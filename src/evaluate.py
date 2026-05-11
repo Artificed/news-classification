@@ -141,22 +141,40 @@ def get_predictions(model_name, model, loader, device):
     return np.asarray(targets), np.asarray(preds), source_indices
 
 
+def add_confusion_matrix_labels(ax, cm):
+    """Draw confusion matrix counts explicitly on every heatmap cell."""
+    threshold = cm.max() / 2.0 if cm.size else 0
+    for row in range(cm.shape[0]):
+        for col in range(cm.shape[1]):
+            value = int(cm[row, col])
+            color = "white" if value > threshold else "#222222"
+            ax.text(
+                col + 0.5,
+                row + 0.5,
+                f"{value:d}",
+                ha="center",
+                va="center",
+                color=color,
+            )
+
+
 def plot_confusion_matrix(cm, labels, path, title):
     """Save a confusion matrix heatmap."""
     import matplotlib.pyplot as plt
     import seaborn as sns
 
     path.parent.mkdir(parents=True, exist_ok=True)
+    cm = np.asarray(cm, dtype=int)
     fig, ax = plt.subplots(figsize=(7, 6))
     sns.heatmap(
         cm,
-        annot=True,
-        fmt=".0f",
+        annot=False,
         cmap="Blues",
         xticklabels=labels,
         yticklabels=labels,
         ax=ax,
     )
+    add_confusion_matrix_labels(ax, cm)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("True")
     ax.set_title(title)
@@ -205,16 +223,16 @@ def plot_confusion_matrices(model_results, labels, path):
     path.parent.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
     for ax, model_name in zip(axes, MODEL_NAMES):
-        cm = model_results[model_name]["confusion_matrix"]
+        cm = np.asarray(model_results[model_name]["confusion_matrix"], dtype=int)
         sns.heatmap(
             cm,
-            annot=True,
-            fmt="d",
+            annot=False,
             cmap="Blues",
             xticklabels=labels,
             yticklabels=labels,
             ax=ax,
         )
+        add_confusion_matrix_labels(ax, cm)
         ax.set_title(model_name)
         ax.set_xlabel("Predicted")
         ax.set_ylabel("True")
