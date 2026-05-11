@@ -193,15 +193,15 @@ def plot_training_curves(history, path, title):
     epochs = range(1, len(history.get("train_loss", [])) + 1)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
-    ax1.plot(epochs, history.get("train_loss", []), label="Train Loss")
-    ax1.plot(epochs, history.get("val_loss", []), label="Val Loss")
+    ax1.plot(epochs, history.get("train_loss", []), label="Train Loss", color="steelblue")
+    ax1.plot(epochs, history.get("val_loss", []), label="Val Loss", color="tomato")
     ax1.set_xlabel("Epoch")
     ax1.set_ylabel("Loss")
     ax1.set_title("Loss")
     ax1.legend()
     ax1.grid(True, alpha=0.3)
 
-    ax2.plot(epochs, history.get("val_macro_f1", []), label="Val Macro-F1")
+    ax2.plot(epochs, history.get("val_macro_f1", []), label="Val Macro-F1", color="tomato")
     ax2.set_xlabel("Epoch")
     ax2.set_ylabel("Macro-F1")
     ax2.set_title("Validation Macro-F1")
@@ -243,29 +243,30 @@ def plot_confusion_matrices(model_results, labels, path):
 
 
 def plot_per_class_f1(model_results, labels, path):
-    """Save grouped per-class F1 bars for both DL models."""
+    """Save side-by-side per-class F1 bars for both DL models."""
     import matplotlib.pyplot as plt
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    x = np.arange(len(labels))
-    width = 0.35
-    fig, ax = plt.subplots(figsize=(9, 5))
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+    colors = ["#2ecc71", "#3498db", "#f39c12", "#e74c3c", "#9b59b6"]
 
-    for offset, model_name in [(-width / 2, "bilstm"), (width / 2, "distilbert")]:
-        ax.bar(
-            x + offset,
-            model_results[model_name]["per_class_f1"],
-            width,
-            label=model_name,
-        )
+    for ax, model_name in zip(axes, MODEL_NAMES):
+        f1_scores = model_results[model_name]["per_class_f1"]
+        bars = ax.bar(labels, f1_scores, color=colors[:len(labels)])
+        ax.set_ylabel("F1")
+        ax.set_title(f"{model_name} - Per-Class F1")
+        ax.set_ylim(0, 1.05)
+        for bar, score in zip(bars, f1_scores):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height() + 0.01,
+                f"{score:.2%}",
+                ha="center",
+                va="bottom",
+                fontsize=11,
+            )
+        ax.grid(True, alpha=0.3, axis="y")
 
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels, rotation=30, ha="right")
-    ax.set_ylabel("F1")
-    ax.set_ylim(0, 1.05)
-    ax.set_title("Per-Class F1")
-    ax.legend()
-    ax.grid(True, alpha=0.3, axis="y")
     plt.tight_layout()
     plt.savefig(path, dpi=150, bbox_inches="tight")
     plt.close()
