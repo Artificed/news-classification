@@ -28,7 +28,6 @@ from sklearn.metrics import (
     recall_score,
 )
 
-from baseline import run_baseline
 from dataset import make_loaders, prepare_data
 from models import get_device, load_checkpoint, require_torch
 
@@ -403,7 +402,7 @@ def metric_display(value):
     return value
 
 
-def write_metrics_comparison(model_results, baseline_metrics, path):
+def write_metrics_comparison(model_results, path):
     """Write one comparison CSV row per model."""
     rows = []
     for model_name in MODEL_NAMES:
@@ -412,14 +411,6 @@ def write_metrics_comparison(model_results, baseline_metrics, path):
             "accuracy": metric_display(model_results[model_name]["aggregated"]["accuracy"]),
             "macro_f1": metric_display(model_results[model_name]["aggregated"]["macro_f1"]),
             "weighted_f1": metric_display(model_results[model_name]["aggregated"]["weighted_f1"]),
-        })
-
-    if baseline_metrics:
-        rows.append({
-            "model": "tfidf_logreg",
-            "accuracy": metric_display(baseline_metrics["accuracy"]),
-            "macro_f1": metric_display(baseline_metrics["macro_f1"]),
-            "weighted_f1": metric_display(baseline_metrics["weighted_f1"]),
         })
 
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -482,13 +473,7 @@ def compare_models(csv_path, results_dir, device):
         model_results[model_name] = evaluate_model(model_name, csv_path, results_dir, device)
 
     labels = model_results["bilstm"]["labels"]
-    baseline_metrics = None
-    try:
-        baseline_metrics, _, _ = run_baseline(csv_path=csv_path, results_dir=results_dir)
-    except Exception as exc:
-        print(f"Skipping TF-IDF baseline comparison: {exc}")
-
-    write_metrics_comparison(model_results, baseline_metrics, out_dir / "metrics_comparison.csv")
+    write_metrics_comparison(model_results, out_dir / "metrics_comparison.csv")
     plot_confusion_matrices(model_results, labels, out_dir / "confusion_matrices.png")
     plot_per_class_f1(model_results, labels, out_dir / "per_class_f1_bar.png")
     write_pairwise_confusion_delta(model_results, labels, out_dir / "pairwise_confusion_delta.csv")

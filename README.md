@@ -15,9 +15,6 @@ uses 2,126 articles across `business`, `entertainment`, `politics`, `sport`, and
 - **DistilBERT**: pretrained transformer sequence classifier with 512-token head
   truncation
 
-A **TF-IDF + Logistic Regression** model is included as a non-deep reference
-baseline only. The main assignment comparison is Bi-LSTM vs DistilBERT.
-
 ## Project Structure
 
 ```
@@ -28,7 +25,6 @@ DL_ASG_2/
 ├── src/
 │   ├── dataset.py              # CSV cleaning, label encoding, splits, tokenization
 │   ├── models.py               # Bi-LSTM, DistilBERT, checkpoint utils
-│   ├── baseline.py             # TF-IDF + Logistic Regression reference baseline
 │   ├── tune.py                 # Optuna tuning and best-param retraining
 │   └── evaluate.py             # Metrics, plots, and comparison artifacts
 ├── docs/
@@ -66,15 +62,6 @@ python src/dataset.py
 This cleans the CSV, writes the label map and canonical split indices, and
 prints split sizes/class balance.
 
-## Baseline
-
-```bash
-python src/baseline.py
-```
-
-This trains the TF-IDF + Logistic Regression reference model on the same train
-split and writes its metrics to `results/comparisons/metrics_comparison.csv`.
-
 ## Hyperparameter Tuning
 
 ```bash
@@ -98,7 +85,7 @@ Optuna studies are stored under `results/models/<model>/tuning/study.db`.
 python src/evaluate.py --model bilstm
 python src/evaluate.py --model distilbert
 
-# Evaluate both deep learning models and include the TF-IDF baseline row
+# Evaluate both deep learning models
 python src/evaluate.py --compare
 ```
 
